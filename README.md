@@ -27,6 +27,10 @@ yahoo-mail-cli doctor
 
 The server and CLI load `.env` from the working directory when the process environment supplies none of `YAHOO_EMAIL`, `YAHOO_APP_PASSWORD`, or `YAHOO_MCP_AUTH_TOKEN`. Use `--env-file /absolute/path/to/.env` or `YAHOO_ENV_FILE` to choose a file explicitly. Inherited environment values take precedence over values in the file.
 
+The rolling `latest` release tracks `master` and provides a prebuilt npm tarball (`npm install -g ./yahoo-mail-mcp-<version>.tgz`), ZIP and tar.gz skill archives, and `SHA256SUMS.txt`. Version tags such as `v0.1.0` have their own GitHub releases. [Rolling GitHub release](https://github.com/Auda29/yahoo-mail-mcp/releases/tag/latest)
+
+For Docker, pull `ghcr.io/auda29/yahoo-mail-mcp:latest` for the rolling `master` build on Linux amd64 or arm64. Versioned builds use tags such as `:0.1.0` or `:0.1.0-rc.1`. [Docker setup examples](examples/environments.md#remote-or-docker-streamable-http)
+
 ## Permission modes
 
 Set `YAHOO_MAIL_MODE` or pass `--mode` to either executable.

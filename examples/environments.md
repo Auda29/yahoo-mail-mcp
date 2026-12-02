@@ -1,6 +1,6 @@
 # Environment setup
 
-Run `npm install` and `npm run build` in the checkout first. Prepare the local `.env` using the [Yahoo setup instructions](../README.md#set-up-a-yahoo-app-password). Replace each `/absolute/path/to/yahoo-mail-mcp` below with the path on the machine that runs the server. On Windows, use absolute paths such as `C:/Tools/yahoo-mail-mcp`. If a GUI cannot find `node`, set `command` to the absolute path of the Node executable.
+For the checkout-based examples, run `npm install` and `npm run build` first. Prepare the local `.env` using the [Yahoo setup instructions](../README.md#set-up-a-yahoo-app-password). Replace each `/absolute/path/to/yahoo-mail-mcp` below with the path on the machine that runs the server. On Windows, use absolute paths such as `C:/Tools/yahoo-mail-mcp`. If a GUI cannot find `node`, set `command` to the absolute path of the Node executable.
 
 ## Local stdio JSON
 
@@ -80,13 +80,17 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 node dist/index.js --transport http --env-file /absolute/path/to/yahoo-mail-mcp/.env
 ```
 
-Build the image from the checkout. The first run command uses stdio. The second runs the HTTP server and publishes it to the Docker host's loopback interface. [Docker run docs](https://docs.docker.com/reference/cli/docker/container/run/)
+Pull the rolling `master` build from GHCR for Linux on amd64 or arm64. To pin a released version, replace `:latest` with its version tag, such as `:0.1.0`. The first run command uses stdio. The second runs the HTTP server and publishes it to the Docker host's loopback interface. [Docker run docs](https://docs.docker.com/reference/cli/docker/container/run/)
 
 ```sh
-docker build -t yahoo-mail-mcp .
-docker run --rm -i --env-file .env yahoo-mail-mcp
-docker run --rm --env-file .env -p 127.0.0.1:3333:3333 yahoo-mail-mcp node dist/index.js --transport http --host 0.0.0.0 --port 3333
+docker pull ghcr.io/auda29/yahoo-mail-mcp:latest
+docker run --rm -i --env-file .env ghcr.io/auda29/yahoo-mail-mcp:latest
+docker run --rm --env-file .env -p 127.0.0.1:3333:3333 ghcr.io/auda29/yahoo-mail-mcp:latest node dist/index.js --transport http --host 0.0.0.0 --port 3333
 ```
+
+If the package is private, sign in to `ghcr.io` with an account that can read it before pulling. [GHCR authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry)
+
+For a local build, run `docker build -t yahoo-mail-mcp .` in the checkout and use `yahoo-mail-mcp` in the run commands.
 
 Use an HTTPS reverse proxy or a private tunnel for access from another machine. Forward `/mcp` and its Authorization header. For a loopback upstream, set the forwarded Host to the loopback address, such as `127.0.0.1:3333`. Set any mounted attachment directory to be writable by the container's `node` user.
 
@@ -105,6 +109,8 @@ bearer_token_env_var = "YAHOO_MCP_AUTH_TOKEN"
 ## Shell or skill-only
 
 Run `npm link` in the built checkout so `yahoo-mail-cli` is on PATH. Give the agent access to the full `skills/yahoo-mail` directory and set `YAHOO_ENV_FILE` in its shell environment or pass `--env-file` when invoking the CLI.
+
+You can also install the prebuilt npm tarball with `npm install -g ./yahoo-mail-mcp-<version>.tgz` and extract `yahoo-mail-skill.zip` or `yahoo-mail-skill.tar.gz` into your agent's skill directory. `SHA256SUMS.txt` covers all three downloads. [GitHub Releases](https://github.com/Auda29/yahoo-mail-mcp/releases/tag/latest)
 
 ```sh
 yahoo-mail-cli --env-file /absolute/path/to/yahoo-mail-mcp/.env doctor
